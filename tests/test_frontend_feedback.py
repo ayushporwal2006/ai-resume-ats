@@ -33,7 +33,32 @@ class FrontendFeedbackTests(unittest.TestCase):
         self.assertEqual(icon, "🟡")
         self.assertEqual(
             action_items,
-            [("medium", "Missing education section", "Add an education section")],
+            [("medium", "Missing education section", ["Add an education section"])],
+        )
+
+    def test_action_items_group_actions_under_their_issue_title(self):
+        issues = [
+            {
+                "severity_level": "Moderate",
+                "issue_title": "Most Skills Lack Supporting Evidence",
+                "action_items": ["Add project evidence for Python"],
+            },
+            {
+                "severity_level": "Moderate",
+                "issue_title": "Most Skills Lack Supporting Evidence",
+                "action_items": ["Remove unsupported skills"],
+            },
+        ]
+
+        grouped = _collect_action_items({"detailed_feedback": issues})
+
+        self.assertEqual(
+            grouped,
+            [(
+                "medium",
+                "Most Skills Lack Supporting Evidence",
+                ["Add project evidence for Python", "Remove unsupported skills"],
+            )],
         )
 
 

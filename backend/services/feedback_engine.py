@@ -186,8 +186,9 @@ def analyze_issues(
     if total_skills > 0 and len(unvalidated) > len(validated):
         unsupported_list = ', '.join(unvalidated[:8])
         pct_unsupported = round((len(unvalidated) / total_skills) * 100)
+        skills_to_support = ', '.join(f"'{skill}'" for skill in unvalidated[:5])
         action_items_skills = [
-            f"Mention '{skill}' in a project or experience bullet point" for skill in unvalidated[:5]
+            f"Add project or experience evidence for these skills: {skills_to_support}."
         ]
         action_items_skills.append("Remove skills you cannot demonstrate with any project or experience")
         if len(unvalidated) > 5:
