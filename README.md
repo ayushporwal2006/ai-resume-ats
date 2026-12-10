@@ -14,7 +14,7 @@ A web app that scores how well a resume matches a job description and returns ac
 - **Frontend:** Streamlit
 - **Backend:** FastAPI (Python)
 - **NLP:** spaCy (`en_core_web_md`), Sentence Transformers (`all-MiniLM-L6-v2`)
-- **LLM:** Groq API (Llama 3)
+- **LLM:** Groq API (OpenAI GPT-OSS 20B)
 - **Auth + Database:** Supabase (email/password and Google OAuth)
 - **PDF report export:** WeasyPrint + Jinja2
 
@@ -27,7 +27,8 @@ ATS_SCORER/
 ├── jupyter notebooks/    Research and dataset prep (not used at runtime)
 ├── ml model/             Exported ML artifacts
 ├── requirements.txt      Combined backend + frontend dependencies
-└── .env.example          Template for environment variables
+├── .env.example          Template for environment variables
+└── supabase/schema.sql   Supabase analyses table
 ```
 
 ## Setup
@@ -38,7 +39,7 @@ ATS_SCORER/
 git clone <repo-url>
 cd ATS_SCORER
 python -m venv venv
-source venv/bin/activate         # Windows: venv\Scripts\activate
+source venv/bin/activate         # Windows PowerShell: .\venv\Scripts\Activate.ps1
 ```
 
 ### 2. Install dependencies
@@ -47,6 +48,8 @@ source venv/bin/activate         # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python -m spacy download en_core_web_md
 ```
+
+On Windows, `requirements.txt` installs `python-magic-bin` with its bundled libmagic library. The parser also recognizes PDF, DOC, and DOCX signatures when libmagic is unavailable, and PDF text extraction falls back from pdfplumber to PyPDF2.
 
 WeasyPrint needs system libraries on Linux:
 
@@ -60,26 +63,30 @@ sudo apt install -y libcairo2 libpango-1.0-0 libpangoft2-1.0-0 libffi-dev
 
 ### 3. Configure environment variables
 
-Copy the template and fill in your keys:
+Create a Supabase project, then copy the template and fill in the project values:
 
 ```bash
-cp .env.example .env
+Copy-Item .env.example .env   # Windows PowerShell
+# Or: cp .env.example .env    # macOS / Linux
 ```
 
-You need:
+In Supabase, open **Project Settings → API** to find the project URL, anon key, and service-role key. Set:
 
-- A **Supabase** project — grab `SUPABASE_URL`, `SUPABASE_KEY` (service role), and `SUPABASE_ANON_KEY` from Project Settings → API.
-- A **Groq** API key from [console.groq.com](https://console.groq.com).
-- (Optional) Google OAuth set up in the Supabase dashboard if you want Google sign-in.
+- `SUPABASE_URL`: the Project URL.
+- `SUPABASE_ANON_KEY`: the anon/public key.
+- `SUPABASE_KEY`: the service-role key. This is a secret; keep it only in the backend `.env` and never expose it in the frontend or commit it.
+- `GROQ_API_KEY`: optional; get one from [console.groq.com](https://console.groq.com).
 
-The Streamlit frontend also reads Supabase config from `frontend/.streamlit/secrets.toml`. Copy `secrets.toml.example` to `secrets.toml` and fill it in.
+In the Supabase **SQL Editor**, run [`supabase/schema.sql`](./supabase/schema.sql) to create the table used for analysis history. The backend verifies Supabase access tokens using the project's JWKS endpoint; `SUPABASE_JWT_SECRET` is only needed for projects using HS256 JWT signing.
+
+Email/password auth is enabled by default. Configure Google OAuth in Supabase if you want Google sign-in.
 
 ### 4. Run the backend
 
 From the project root:
 
 ```bash
-uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 The API is now at `http://localhost:8000`.
@@ -89,14 +96,14 @@ The API is now at `http://localhost:8000`.
 In a new terminal (with the venv activated):
 
 ```bash
-streamlit run frontend/streamlit_app.py
+python -m streamlit run frontend/streamlit_app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 The app opens at `http://localhost:8501`.
 
 ## Notes for students
 
-- **Never commit `.env` or `secrets.toml`** — they hold API keys. Both are in `.gitignore`; check before you push.
+- **Never commit `.env` or `secrets.toml`** — they hold API keys and are ignored by `.gitignore`.
 - The first run downloads the Sentence Transformer model (~80 MB). It's cached afterwards.
 - If you don't have a Groq key yet, the scoring still works — only the LLM suggestions section will be empty.
 - `jupyter notebooks/` and `ml model/` are for experimentation and aren't required to run the app.

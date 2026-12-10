@@ -1,10 +1,15 @@
 import io
-import magic
-from typing import Tuple, Optional, Tuple
+import zipfile
+from typing import Optional, Tuple
 
 import pdfplumber
 from docx import Document
 import PyPDF2
+
+try:
+    import magic as _magic
+except (ImportError, OSError):
+    _magic = None
 
 from backend.utils.file_utils import(
     FileParsingError, 
@@ -28,6 +33,45 @@ class FileParsingError(Exception):
 class FileValidationError(Exception):
     pass
 
+
+def _detect_mime_type_from_signature(file_data: bytes) -> Optional[str]:
+    if b'%PDF-' in file_data[:1024]:
+        return 'application/pdf'
+
+    if file_data.startswith(b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1'):
+        return 'application/msword'
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(file_data)) as archive:
+            names = set(archive.namelist())
+    except (OSError, zipfile.BadZipFile):
+        return None
+
+    if '[Content_Types].xml' in names and 'word/document.xml' in names:
+        return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    return None
+
+
+def _detect_mime_type(file_data: bytes) -> Optional[str]:
+    if _magic is not None:
+        try:
+            mime_type = _magic.from_buffer(file_data, mime=True)
+            if mime_type in SUPPORTED_MIME_TYPES:
+                return mime_type
+        except Exception as exc:
+            log_warning(
+                f'libmagic detection failed; using file signatures: {exc}',
+                context='validate_file',
+            )
+    else:
+        log_warning(
+            'libmagic is unavailable; using file signatures',
+            context='validate_file',
+        )
+
+    return _detect_mime_type_from_signature(file_data)
+
+
 def validate_file(file_data:bytes, filename:str)->Tuple[bool, str, Optional[str]]:
     file_size_bytes = len(file_data)
     if file_size_bytes > MAX_FILE_SIZE_BYTES:
@@ -38,12 +82,13 @@ def validate_file(file_data:bytes, filename:str)->Tuple[bool, str, Optional[str]
         ), None
     
     if file_size_bytes==0:
-        return False, 'uploade file is empty...please check the file you have uploaded and try again'
+        return False, 'Uploaded file is empty. Please check the file and try again.', None
     
-    try:
-        mime_type=magic.from_buffer(file_data, mime=True)
-    except Exception as e:
-        return False, f"error deteminin the file type : {e}", None
+    mime_type = _detect_mime_type(file_data)
+    if mime_type is None:
+        return False, (
+            'Could not identify the file type. Please upload a valid PDF, DOC, or DOCX file.'
+        ), None
     
     if mime_type not in SUPPORTED_MIME_TYPES:
         supported=', '.join(SUPPORTED_MIME_TYPES.keys()).upper()

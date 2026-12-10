@@ -2,6 +2,12 @@
 
 __pycache__/
 
+# Local credentials
+.env
+.env.*
+!.env.example
+frontend/.streamlit/secrets.toml
+
 
 # Datasets
 *.csv
