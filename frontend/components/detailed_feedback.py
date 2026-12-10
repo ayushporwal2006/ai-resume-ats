@@ -2,7 +2,7 @@ from typing import Any, Dict, List
 
 import streamlit as st
 
-from frontend.components._helpers import get_severity_style
+from frontend.components._helpers import get_severity_style, normalize_severity
 
 
 SEVERITY_ORDER = ["critical", "high", "medium", "low"]
@@ -11,7 +11,7 @@ SEVERITY_ORDER = ["critical", "high", "medium", "low"]
 def _group_by_severity(issues: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     grouped: Dict[str, List[Dict[str, Any]]] = {level: [] for level in SEVERITY_ORDER}
     for issue in issues:
-        level = (issue.get("severity_level") or "low").lower()
+        level = normalize_severity(issue.get("severity_level"))
         grouped.setdefault(level, []).append(issue)
     return grouped
 

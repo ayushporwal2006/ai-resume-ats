@@ -51,6 +51,8 @@ python -m spacy download en_core_web_md
 
 On Windows, `requirements.txt` installs `python-magic-bin` with its bundled libmagic library. The parser also recognizes PDF, DOC, and DOCX signatures when libmagic is unavailable, and PDF text extraction falls back from pdfplumber to PyPDF2.
 
+PDF reports use WeasyPrint when its native libraries are available; on Windows, ReportLab provides a fallback renderer without GTK dependencies.
+
 WeasyPrint needs system libraries on Linux:
 
 ```bash

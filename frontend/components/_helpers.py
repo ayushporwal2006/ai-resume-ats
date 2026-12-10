@@ -1,6 +1,11 @@
 from typing import Tuple
 
 
+def normalize_severity(severity: str | None) -> str:
+    level = (severity or "low").strip().lower()
+    return "medium" if level == "moderate" else level
+
+
 def get_score_color(score: float) -> Tuple[str, str]:
     """Return (text_color, background_color) for a 0–100 score."""
     if score >= 80:
@@ -28,7 +33,7 @@ def get_severity_style(severity: str) -> Tuple[str, str, str]:
     Return (icon, text_color, background_color) for an IssueDetail severity.
     Matches the values the backend emits in `detailed_feedback[].severity_level`.
     """
-    level = (severity or "").lower()
+    level = normalize_severity(severity)
     if level in ("critical", "high"):
         return "🔴", "#c62828", "#ffebee"
     if level == "medium":
