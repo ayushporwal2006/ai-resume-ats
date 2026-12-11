@@ -7,16 +7,14 @@ import numpy as np
 @lru_cache(maxsize=1)
 def _get_models():
     import spacy
-    from sentence_transformers import SentenceTransformer
-
-    from backend.core.config import SENTENCE_TRANSFORMER_MODEL
+    from backend.services.embedding_model import load_sentence_transformer
 
     try:
         nlp = spacy.load("en_core_web_md")
     except OSError:
         nlp = spacy.load("en_core_web_sm")
 
-    return nlp, SentenceTransformer(SENTENCE_TRANSFORMER_MODEL)
+    return nlp, load_sentence_transformer()
 
 
 def _keywords(text: str) -> set[str]:

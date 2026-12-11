@@ -15,6 +15,10 @@ services:
         value: en_core_web_sm
       - key: SPACY_MODEL_SECONDARY
         value: en_core_web_md
+      - key: SENTENCE_TRANSFORMER_BACKEND
+        value: onnx
+      - key: SENTENCE_TRANSFORMER_MODEL_FILE
+        value: onnx/model_qint8_avx512.onnx
       - key: MLFLOW_TRACKING_URI
         value: sqlite:///mlflow.db
       - key: MLFLOW_EXPERIMENT_NAME

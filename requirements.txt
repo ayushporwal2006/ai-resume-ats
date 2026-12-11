@@ -19,7 +19,8 @@ python-dotenv>=1.0
 
 # ── Backend: NLP / ML ──
 spacy>=3.7,<4.0
-sentence-transformers>=2.5
+sentence-transformers[onnx]>=5.7,<6.0
+transformers>=4.41,<5.0
 numpy>=1.26
 rapidfuzz>=3.6
 
