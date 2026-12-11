@@ -96,3 +96,13 @@ def run_mlops_evaluation(access_token: str) -> Dict[str, Any]:
     )
     response.raise_for_status()
     return response.json()
+
+
+def inspect_mlops_pipeline(access_token: str) -> Dict[str, Any]:
+    response = requests.post(
+        f"{_backend_url()}/api/v1/mlops/inspect-pipeline",
+        headers=_auth_headers(access_token),
+        timeout=60,
+    )
+    response.raise_for_status()
+    return response.json()

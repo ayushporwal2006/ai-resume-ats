@@ -75,6 +75,7 @@ async def root():
             'POST   /api/v1/generate-pdf':   'Generate PDF report from data',
             'GET    /api/v1/mlops/evaluate': 'MLOps evaluation usage information',
             'POST   /api/v1/mlops/evaluate': 'Run ATS model evaluation (authentication required)',
+            'POST   /api/v1/mlops/inspect-pipeline': 'Inspect ATS and MLOps components (authentication required)',
         },
     }
 

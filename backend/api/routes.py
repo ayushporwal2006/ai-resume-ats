@@ -209,6 +209,39 @@ async def evaluate_mlops_model(
         raise HTTPException(status_code=500, detail=f'MLOps evaluation failed: {exc}')
 
 
+@router.post('/mlops/inspect-pipeline')
+async def inspect_mlops_pipeline(
+    user_id: str = Depends(get_current_user),
+):
+    """Run the Agno Pipeline Inspector and return its verified component checks."""
+    try:
+        import json
+
+        from mlops_agent.agents import build_pipeline_inspector_agent
+        from mlops_agent.tools.pipeline_tools import inspect_pipeline
+
+        report = await run_in_threadpool(inspect_pipeline)
+        agent = build_pipeline_inspector_agent()
+        response = await run_in_threadpool(
+            agent.run,
+            "Inspect the AI Resume ATS project pipeline. "
+            "Summarize the confirmed component checks from this report: "
+            + json.dumps(report),
+        )
+        summary = getattr(response, "content", response)
+        return {
+            "workflow_status": "completed",
+            "pipeline_inspection": report,
+            "agent_summary": str(summary),
+        }
+    except Exception as exc:
+        logger.error('MLOps pipeline inspection failed: %s', exc)
+        raise HTTPException(
+            status_code=500,
+            detail=f'MLOps pipeline inspection failed: {exc}',
+        )
+
+
 @router.post('/generate-pdf')
 async def generate_pdf(
     data: AnalysisResponse,

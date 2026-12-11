@@ -109,7 +109,8 @@ The app opens at `http://localhost:8501`.
 
 The integrated `mlops_agent/` package evaluates the ATS ranking model against
 `mlops_agent/evaluation/test_dataset.csv`. Open the **MLOps** page in Streamlit
-and select **Run evaluation**.
+and select **Inspect pipeline** to run the Pipeline Inspector Agent or
+**Run evaluation** to evaluate model ranking metrics.
 
 Evaluation metrics are logged to a local SQLite-backed MLflow store by default.
 Set the MLOps variables in `.env` as needed:
