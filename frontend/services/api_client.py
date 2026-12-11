@@ -1,17 +1,21 @@
+import os
+from pathlib import Path
 from typing import Any, Dict, List
 
 import requests
 import streamlit as st
+from dotenv import load_dotenv
 
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
-DEFAULT_BACKEND_URL = "http://localhost:8000"
+DEFAULT_BACKEND_URL = "http://127.0.0.1:8001"
 
 
 def _backend_url() -> str:
     try:
         return st.secrets["backend"]["url"]
     except (KeyError, FileNotFoundError):
-        return DEFAULT_BACKEND_URL
+        return os.getenv("BACKEND_URL", DEFAULT_BACKEND_URL).rstrip("/")
 
 
 def _auth_headers(access_token: str) -> Dict[str, str]:
@@ -82,3 +86,13 @@ def get_history_pdf(analysis_id: str, access_token: str) -> bytes:
     )
     response.raise_for_status()
     return response.content
+
+
+def run_mlops_evaluation(access_token: str) -> Dict[str, Any]:
+    response = requests.post(
+        f"{_backend_url()}/api/v1/mlops/evaluate",
+        headers=_auth_headers(access_token),
+        timeout=180,
+    )
+    response.raise_for_status()
+    return response.json()

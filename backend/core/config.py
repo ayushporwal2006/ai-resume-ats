@@ -16,6 +16,9 @@ APP_TITLE='ATS RESUME ANALYZER API'
 APP_VERSION='1.0.0'
 APP_DESCRIPTION='analyse resumes against job description using nlp + ml'
 
+BACKEND_HOST = os.getenv('BACKEND_HOST', '127.0.0.1')
+BACKEND_PORT = int(os.getenv('BACKEND_PORT', '8001'))
+
 ALLOWED_ORIGINS = [
     'https://appapppy-ktwxupi73vqhjzweksze9d.streamlit.app/'
 ]  

@@ -11,9 +11,13 @@ frontend/.streamlit/secrets.toml
 
 # Datasets
 *.csv
+!mlops_agent/evaluation/test_dataset.csv
 
 # Logs
 *.log
+
+# Local experiment tracking
+mlflow.db
 
 # ML models
 *.safetensors

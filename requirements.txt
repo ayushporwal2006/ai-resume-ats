@@ -44,3 +44,9 @@ PyJWT[crypto]>=2.8           # verifies Supabase access tokens (HS256)
 streamlit>=1.32
 requests>=2.31
 supabase>=2.4                # frontend auth client (email/password + OAuth)
+
+# ── MLOps agent workflow ──
+agno>=1.7
+mlflow>=2.16
+pandas>=2.2
+scikit-learn>=1.5

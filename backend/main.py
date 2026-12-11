@@ -8,6 +8,8 @@ from backend.core.config import(
     APP_DESCRIPTION, 
     APP_TITLE, 
     APP_VERSION, 
+    BACKEND_HOST,
+    BACKEND_PORT,
     SPACY_MODEL_PRIMARY, 
     SPACY_MODEL_SECONDARY, SENTENCE_TRANSFORMER_MODEL
 )
@@ -71,6 +73,8 @@ async def root():
             'DELETE /api/v1/history/:id':    'Delete a history entry',
             'GET    /api/v1/health':         'Health check',
             'POST   /api/v1/generate-pdf':   'Generate PDF report from data',
+            'GET    /api/v1/mlops/evaluate': 'MLOps evaluation usage information',
+            'POST   /api/v1/mlops/evaluate': 'Run ATS model evaluation (authentication required)',
         },
     }
 
@@ -78,7 +82,7 @@ if __name__=='__main__':
     import uvicorn
     uvicorn.run(
         'backend.main:app',
-        host    = '0.0.0.0',
-        port    = 8000,
+        host    = BACKEND_HOST,
+        port    = BACKEND_PORT,
         reload  = True,    # Auto-restart on code changes (dev only)
     )

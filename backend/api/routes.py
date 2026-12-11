@@ -2,6 +2,7 @@ import logging
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from starlette.concurrency import run_in_threadpool
 
 from backend.api.auth import get_current_user
 from backend.models.schemas import AnalysisResponse, ComponentScores, JDComparison, SkillValidationDetails
@@ -159,6 +160,54 @@ async def delete_history_entry(
         logger.error(f'History delete failed: {exc}')
         raise HTTPException(status_code=500, detail=f'Could not delete: {exc}')
     
+
+@router.get('/mlops/evaluate')
+async def mlops_evaluation_info():
+    """Explain how to start an authenticated MLOps evaluation."""
+    return {
+        "message": "This endpoint runs an evaluation using POST, not GET.",
+        "how_to_run": "Sign in to the Streamlit app, open MLOps, and select Run evaluation.",
+        "authentication_required": True,
+    }
+
+
+@router.post('/mlops/evaluate')
+async def evaluate_mlops_model(
+    user_id: str = Depends(get_current_user),
+):
+    """Run ATS evaluation and optionally log the metrics to MLflow."""
+    try:
+        from mlops_agent.tools.evaluation_tools import evaluate_ats_model
+
+        logger.info('Starting ATS MLOps evaluation')
+        metrics = await run_in_threadpool(evaluate_ats_model)
+        logger.info('ATS MLOps evaluation completed')
+        tracking = {"status": "skipped", "detail": "MLflow logging is not enabled."}
+
+        try:
+            from mlops_agent.tools.mlflow_tools import log_evaluation_to_mlflow
+            import json
+
+            tracking = await run_in_threadpool(
+                log_evaluation_to_mlflow,
+                json.dumps(metrics),
+            )
+            tracking["status"] = "logged"
+        except Exception as exc:
+            tracking = {
+                "status": "unavailable",
+                "detail": str(exc),
+            }
+
+        return {
+            "workflow_status": "completed",
+            "model_evaluation": metrics,
+            "mlflow_tracking": tracking,
+        }
+    except Exception as exc:
+        logger.error('MLOps evaluation failed: %s', exc)
+        raise HTTPException(status_code=500, detail=f'MLOps evaluation failed: {exc}')
+
 
 @router.post('/generate-pdf')
 async def generate_pdf(

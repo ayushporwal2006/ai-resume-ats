@@ -88,10 +88,12 @@ Email/password auth is enabled by default. Configure Google OAuth in Supabase if
 From the project root:
 
 ```bash
-python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8001
 ```
 
-The API is now at `http://localhost:8000`.
+The API is now at `http://127.0.0.1:8001`. Port 8000 is already occupied on
+this machine. Set `BACKEND_URL=http://127.0.0.1:8001` in `.env` to override the
+Streamlit frontend's default backend URL.
 
 ### 5. Run the frontend
 
@@ -102,3 +104,21 @@ python -m streamlit run frontend/streamlit_app.py --server.address 127.0.0.1 --s
 ```
 
 The app opens at `http://localhost:8501`.
+
+## MLOps evaluation
+
+The integrated `mlops_agent/` package evaluates the ATS ranking model against
+`mlops_agent/evaluation/test_dataset.csv`. Open the **MLOps** page in Streamlit
+and select **Run evaluation**.
+
+Evaluation metrics are logged to a local SQLite-backed MLflow store by default.
+Set the MLOps variables in `.env` as needed:
+
+```dotenv
+MLFLOW_TRACKING_URI=sqlite:///mlflow.db
+MLFLOW_EXPERIMENT_NAME=AI-Resume-ATS-MLOps
+GROQ_API_KEY=
+```
+
+To use a remote MLflow server instead, set `MLFLOW_TRACKING_URI` to its URL and
+ensure that server is reachable before running evaluation.

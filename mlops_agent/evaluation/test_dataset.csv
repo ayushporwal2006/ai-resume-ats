@@ -1,0 +1,11 @@
+job_id,resume_text,job_description,relevance
+job_001,"Python ML engineer with Scikit-learn and NLP","ML Engineer with Python, NLP and Scikit-learn",1
+job_001,"Accountant experienced in Tally and GST","ML Engineer with Python, NLP and Scikit-learn",0
+job_001,"Data scientist with Python, NLP, model deployment","ML Engineer with Python, NLP and Scikit-learn",1
+job_001,"Frontend developer with React and JavaScript","ML Engineer with Python, NLP and Scikit-learn",0
+job_001,"ML engineer with Python, model evaluation and NLP","ML Engineer with Python, NLP and Scikit-learn",1
+job_002,"Python backend developer with FastAPI and Docker","Backend Engineer with FastAPI, Python and Docker",1
+job_002,"Java developer with Spring Boot","Backend Engineer with FastAPI, Python and Docker",0
+job_002,"Backend engineer with Python REST APIs and Docker","Backend Engineer with FastAPI, Python and Docker",1
+job_002,"Marketing specialist with SEO experience","Backend Engineer with FastAPI, Python and Docker",0
+job_002,"Python engineer with APIs and testing","Backend Engineer with FastAPI, Python and Docker",1

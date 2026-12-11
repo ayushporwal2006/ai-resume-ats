@@ -81,6 +81,10 @@ with st.sidebar:
     if st.button("📚 Resources", use_container_width=True):
         st.session_state.current_view = 'resources'
         st.rerun()
+
+    if st.button("⚙️ MLOps", use_container_width=True):
+        st.session_state.current_view = 'mlops'
+        st.rerun()
     
     st.markdown("---")
     st.markdown("### 👤 Account")
@@ -175,3 +179,7 @@ elif st.session_state.current_view == 'resources':
     # Import and render resources page
     from frontend.views import resources
     resources.render()
+
+elif st.session_state.current_view == 'mlops':
+    from frontend.views import mlops
+    mlops.render()
