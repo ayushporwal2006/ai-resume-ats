@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: ai-resume-ats-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -m spacy download en_core_web_md
+    startCommand: python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: BACKEND_HOST
+        value: 0.0.0.0
+      - key: MLFLOW_TRACKING_URI
+        value: sqlite:///mlflow.db
+      - key: MLFLOW_EXPERIMENT_NAME
+        value: AI-Resume-ATS-MLOps
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
