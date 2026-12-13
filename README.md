@@ -83,6 +83,25 @@ In the Supabase **SQL Editor**, run [`supabase/schema.sql`](./supabase/schema.sq
 
 Email/password auth is enabled by default. Configure Google OAuth in Supabase if you want Google sign-in.
 
+### Deploying the backend to Render
+
+The local `.env` file is ignored by Git and is not copied to Render. In the
+Render dashboard, open the `ai-resume-ats-api` service and set these
+environment variables:
+
+- `SUPABASE_URL`: your Supabase Project URL. This is required for the backend
+  to verify access tokens using Supabase's JWKS endpoint.
+- `SUPABASE_KEY`: the service-role key, required for analysis history.
+- `SUPABASE_ANON_KEY`: the anon/public key.
+- `SUPABASE_JWT_SECRET`: only needed if your Supabase project signs tokens with
+  HS256; newer asymmetric signing keys are verified using `SUPABASE_URL`.
+- `GROQ_API_KEY`: optional.
+
+Save the variables and redeploy the service. If an authenticated request returns
+`Auth not configured on the server`, check that `SUPABASE_URL` is set on the
+backend service (or `SUPABASE_JWT_SECRET` for HS256 tokens). Do not commit these
+values to the repository.
+
 ### 4. Run the backend
 
 From the project root:
