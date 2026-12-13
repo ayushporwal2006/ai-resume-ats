@@ -69,11 +69,10 @@ def get_current_user(
         )
 
     if not SUPABASE_URL and not SUPABASE_JWT_SECRET:
-        logger.error('Neither SUPABASE_URL (for JWKS) nor SUPABASE_JWT_SECRET configured — cannot verify tokens')
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail='Auth not configured on the server',
-        )
+        status_code=500,
+        detail="Auth not configured on the server"
+    )
 
     try:
         payload = _verify_token(creds.credentials)

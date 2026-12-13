@@ -20,8 +20,9 @@ BACKEND_HOST = os.getenv('BACKEND_HOST', '127.0.0.1')
 BACKEND_PORT = int(os.getenv('BACKEND_PORT', '8001'))
 
 ALLOWED_ORIGINS = [
-    'https://appapppy-ktwxupi73vqhjzweksze9d.streamlit.app/'
-]  
+    "https://ayushporwal-ai-resume-ats.streamlit.app"
+]
+
 
 #file 
 MAX_FILE_SIZE_MB=5
