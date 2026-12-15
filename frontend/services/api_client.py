@@ -23,7 +23,7 @@ def _auth_headers(access_token: str) -> Dict[str, str]:
 
 
 def health_check() -> Dict[str, Any]:
-    response = requests.get(f"{_backend_url()}/api/v1/health", timeout=10)
+    response = requests.get(f"{_backend_url()}/api/v1/health", timeout=90)
     response.raise_for_status()
     return response.json()
 
@@ -52,7 +52,7 @@ def get_history(access_token: str) -> List[Dict[str, Any]]:
     response = requests.get(
         f"{_backend_url()}/api/v1/history",
         headers=_auth_headers(access_token),
-        timeout=30,
+        timeout=90,
     )
     response.raise_for_status()
     return response.json()
@@ -62,7 +62,7 @@ def delete_history_entry(analysis_id: str, access_token: str) -> None:
     response = requests.delete(
         f"{_backend_url()}/api/v1/history/{analysis_id}",
         headers=_auth_headers(access_token),
-        timeout=30,
+        timeout=90,
     )
     response.raise_for_status()
 
